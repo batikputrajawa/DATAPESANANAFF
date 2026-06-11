@@ -154,7 +154,7 @@
         <!-- Individual Selection Area -->
         <div id="individualResultsContainer" class="hidden">
             <!-- Stats Summary for Selected Affiliator -->
-            <div class="p-6 bg-[#161e31]/20 border-b border-slate-800/60 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="p-6 bg-[#161e31]/20 border-b border-slate-800/60 grid grid-cols-2 gap-4">
                 <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/60">
                     <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Total Pesanan</span>
                     <span id="statOrders" class="text-xl md:text-2xl font-black text-indigo-400">-</span>
@@ -163,7 +163,7 @@
                     <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Tipe Konten Aktif</span>
                     <span id="statContent" class="text-xs md:text-sm font-semibold text-slate-300 block mt-1 truncate">-</span>
                 </div>
-                 
+            </div>
 
             <!-- Table & Card Container for Individual Orders -->
             <div class="bg-[#111827]">
@@ -643,13 +643,9 @@
             cardsBody.innerHTML = '';
 
             // Hitung ringkasan statistik khusus pencarian saat ini
-            let totalStd = 0;
-            let totalIklan = 0;
             const contentTypes = new Set();
 
             data.forEach(item => {
-                totalStd += parseCurrency(item.komisiStd);
-                totalIklan += parseCurrency(item.komisiIklan);
                 if (item.jenisKonten && item.jenisKonten !== '-') {
                     contentTypes.add(item.jenisKonten.toUpperCase());
                 }
@@ -657,8 +653,6 @@
 
             // Set ringkasan nilai statistik
             document.getElementById('statOrders').textContent = `${data.length}x`;
-            document.getElementById('statStdComm').textContent = formatCurrency(totalStd);
-            document.getElementById('statAdComm').textContent = formatCurrency(totalIklan);
             
             const listTypes = Array.from(contentTypes).join(', ');
             document.getElementById('statContent').textContent = listTypes || '-';
