@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate Data Dashboard - Premium Dark Mode</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .loader {
+            border: 3px solid #1e293b;
+            border-top: 3px solid #6366f1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen p-3 md:p-8 custom-scrollbar">
+    <div class="max-w-7xl mx-auto bg-[#111827] rounded-3xl border border-slate-800/80 shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden">
+        
+        <!-- Header Section -->
+        <div class="relative bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 md:p-8 border-b border-slate-800/60 overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(99,102,241,0.15),transparent_45%)]"></div>
+            <div class="relative flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-3">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                        Live Dashboard v2.0
+                    </span>
+                    <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+                        Dashboard Affiliator
+                    </h1>
+                    <p class="text-slate-400 mt-1.5 text-xs md:text-sm max-w-xl">
+                        Pantau performa top affiliator, analisis tren penjualan, dan cari rincian data perorangan secara instan.
+                    </p>
+                </div>
+                <div id="globalLoadingStatus" class="flex items-center gap-3 bg-slate-900/80 px-4 py-3 rounded-2xl border border-slate-800 backdrop-blur-md shadow-lg hidden">
+                    <div class="loader"></div>
+                    <span class="text-xs md:text-sm font-semibold text-slate-200">Menarik data terbaru...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Controls Section -->
+        <div class="p-6 border-b border-slate-800/80 bg-slate-900/50">
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-300 uppercase tracking-widest flex items-center gap-2">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                        Filter Periode Data
+                    </h3>
+                    <button id="resetFiltersBtn" class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 4H18.5"></path></svg>
+                        Reset Filter
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Month Selector -->
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Pilih Bulan</label>
+                        <select id="monthFilter" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none cursor-pointer appearance-none">
+                            <option value="all">📅 Semua Bulan</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 top-6 flex items-center pr-3 pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Start Date Picker -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Tanggal Mulai</label>
+                        <input type="date" id="startDate" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none">
+                    </div>
+                    
+                    <!-- End Date Picker -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5">Tanggal Akhir</label>
+                        <input type="date" id="endDate" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none">
+                    </div>
+                </div>
+                
+                <div id="filterInfoText" class="text-xs text-slate-500 italic mt-1 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Menampilkan semua data yang tersedia di Google Spreadsheet.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard (Top 10 Cards Grid) Section -->
+        <div id="leaderboardSection" class="hidden border-b border-slate-800/80 bg-[#111827]/40 p-6">
+            <div class="mb-6">
+                <h2 class="text-xl font-extrabold text-slate-100 flex items-center gap-2">
+                    <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+                    </span>
+                    Rangkuman Top 10 Affiliator
+                </h2>
+                <p class="text-xs text-slate-400 mt-1">Diurutkan berdasarkan jumlah pesanan terbanyak sesuai rentang filter waktu aktif.</p>
+            </div>
+            
+            <!-- Cards Grid -->
+            <div id="leaderboardCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Cards will be injected dynamically here -->
+            </div>
+        </div>
+
+        <!-- Controls Section (Pencarian Individu) -->
+        <div class="p-6 border-b border-slate-800/80 bg-[#161f30]/40 flex flex-col md:flex-row gap-5 justify-between items-center">
+            <div class="relative w-full md:w-1/2">
+                <label for="affiliatorSearch" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Cari Rincian Pesanan Individu
+                </label>
+                <div class="relative">
+                    <input list="affiliatorList" type="text" id="affiliatorSearch" placeholder="Ketik nama untuk melihat riwayat lengkap..." 
+                        class="w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-inner focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 py-3.5 px-4 pr-10 border transition-all text-sm md:text-base text-slate-100 placeholder-slate-500 outline-none">
+                    <button id="clearSearchBtn" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-slate-300 transition hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <datalist id="affiliatorList">
+                    <!-- Dynamic recommendations will be injected here -->
+                </datalist>
+            </div>
+
+            <div id="rowCount" class="text-xs md:text-sm text-slate-400 font-medium bg-slate-900/80 px-4 py-3 rounded-2xl border border-slate-800/80 w-full md:w-auto text-center md:text-right shadow-sm">
+                Silakan pilih nama untuk memunculkan riwayat
+            </div>
+        </div>
+
+        <!-- Individual Selection Area -->
+        <div id="individualResultsContainer" class="hidden">
+            <!-- Stats Summary for Selected Affiliator -->
+            <div class="p-6 bg-[#161e31]/20 border-b border-slate-800/60 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Total Pesanan</span>
+                    <span id="statOrders" class="text-xl md:text-2xl font-black text-indigo-400">-</span>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Tipe Konten Aktif</span>
+                    <span id="statContent" class="text-xs md:text-sm font-semibold text-slate-300 block mt-1 truncate">-</span>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Total Komisi Std</span>
+                    <span id="statStdComm" class="text-xl md:text-2xl font-black text-emerald-400">-</span>
+                </div>
+                <div class="bg-slate-900/50 p-4 rounded-2xl border border-slate-800/60">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block mb-1">Total Komisi Iklan</span>
+                    <span id="statAdComm" class="text-xl md:text-2xl font-black text-amber-500">-</span>
+                </div>
+            </div>
+
+            <!-- Table & Card Container for Individual Orders -->
+            <div class="bg-[#111827]">
+                <!-- Desktop Table View -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-slate-900/80 text-slate-400 font-semibold text-xs uppercase tracking-wider border-b border-slate-800">
+                                <th class="p-5">Tanggal</th>
+                                <th class="p-5">Produk</th>
+                                <th class="p-5 text-center">Jenis Konten</th>
+                                <th class="p-5 text-right">Komisi Std</th>
+                                <th class="p-5 text-right">Komisi Iklan</th>
+                                <th class="p-5 text-right">Harga Acuan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody" class="divide-y divide-slate-800 text-sm">
+                            <!-- Injected after selection (Sorted by Newest date) -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Card View (HP Friendly List) -->
+                <div class="block md:hidden p-4 space-y-4" id="dataTableCardsBody">
+                    <!-- Injected for mobile responsiveness -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Initial/Waiting State View -->
+        <div id="initialState" class="py-20 text-center flex flex-col items-center p-4">
+            <div class="w-20 h-20 bg-slate-900/80 text-slate-600 rounded-3xl flex items-center justify-center mb-5 border border-slate-800 shadow-inner">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+            <h3 class="text-slate-200 font-extrabold text-xl">Silakan Cari Nama Affiliator</h3>
+            <p class="text-slate-400 text-sm mt-1.5 max-w-sm">Gunakan pencarian di atas untuk menganalisis data riwayat transaksi spesifik secara komprehensif.</p>
+        </div>
+        
+    </div>
+
+    <script>
+        const SHEET_ID = '1tGMpu4gcbkMnkQ2_qxLdqP3xVhty5WeWyoSw0btBVQg';
+        let rawData = [];
+        let filteredData = [];
+        let uniqueNames = [];
+
+        const ID_MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        // Map khusus untuk translasi singkatan bulan Indonesia
+        const ID_MONTHS_MAP = {
+            jan: 0, januari: 0,
+            feb: 1, februari: 1,
+            mar: 2, maret: 2,
+            apr: 3, april: 3,
+            mei: 4, may: 4,
+            jun: 5, juni: 5,
+            jul: 6, juli: 6,
+            ags: 7, agustus: 7, aug: 7,
+            sep: 8, september: 8,
+            okt: 9, oktober: 9, oct: 9,
+            nov: 10, november: 10,
+            des: 11, desember: 11, dec: 11
+        };
+
+        // Parser Tanggal Handal yang mendukung berbagai format (Indonesian & International)
+        function parseResilientDate(dateStr) {
+            if (!dateStr || dateStr === '-') return null;
+            const clean = dateStr.trim().toLowerCase();
+            
+            // Mengurai string dengan spasi, strip, atau slash
+            const tokens = clean.split(/[\s\-\/]+/);
+            if (tokens.length === 3) {
+                // Kasus 1: Semuanya angka (contoh: DD/MM/YYYY atau YYYY-MM-DD)
+                const isAllDigits = tokens.every(t => /^\d+$/.test(t));
+                if (isAllDigits) {
+                    const num0 = parseInt(tokens[0], 10);
+                    const num1 = parseInt(tokens[1], 10);
+                    const num2 = parseInt(tokens[2], 10);
+                    
+                    if (tokens[0].length === 4) {
+                        // Format: YYYY-MM-DD
+                        return new Date(num0, num1 - 1, num2);
+                    } else {
+                        // Format: DD-MM-YYYY atau DD/MM/YYYY
+                        let year = num2;
+                        if (year < 100) year += 2000; // Koreksi tahun 2 digit
+                        return new Date(year, num1 - 1, num0);
+                    }
+                }
+                
+                // Kasus 2: Berisi singkatan teks bulan (contoh: 14-Okt-24 atau 14 Oktober 2024)
+                let day = NaN, monthIndex = -1, year = NaN;
+                
+                for (let i = 0; i < 3; i++) {
+                    const token = tokens[i];
+                    if (/^\d+$/.test(token)) {
+                        const val = parseInt(token, 10);
+                        if (isNaN(day)) {
+                            if (val > 31) {
+                                year = val;
+                            } else {
+                                day = val;
+                            }
+                        } else {
+                            year = val;
+                        }
+                    } else {
+                        // Token teks bulan - deteksi substring kecocokan
+                        for (let key in ID_MONTHS_MAP) {
+                            if (token.startsWith(key)) {
+                                monthIndex = ID_MONTHS_MAP[key];
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                if (!isNaN(day) && monthIndex !== -1 && !isNaN(year)) {
+                    if (year < 100) year += 2000;
+                    return new Date(year, monthIndex, day);
+                }
+            }
+            
+            // Fallback terakhir dengan parser bawaan JS
+            const standard = Date.parse(dateStr);
+            return isNaN(standard) ? null : new Date(standard);
+        }
+
+        // Utilities untuk konversi uang (String -> Angka) dan sebaliknya
+        function parseCurrency(val) {
+            if (!val || val === '-') return 0;
+            let str = val.replace(/Rp/ig, '').replace(/\s/g, '').split(',')[0];
+            str = str.replace(/\./g, '');
+            return parseInt(str, 10) || 0;
+        }
+
+        function formatCurrency(val) {
+            if (val === 0) return 'Rp 0';
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val);
+        }
+
+        // Gradasi warna avatar yang menarik secara acak berdasarkan nama
+        function getAvatarGradient(name) {
+            const charCode = name.charCodeAt(0) || 65;
+            const index = charCode % 5;
+            const gradients = [
+                'from-indigo-500 to-purple-600',
+                'from-emerald-500 to-teal-600',
+                'from-pink-500 to-rose-600',
+                'from-amber-500 to-orange-600',
+                'from-blue-500 to-cyan-600'
+            ];
+            return gradients[index];
+        }
+
+        // Fetch data utama dari Google Sheets
+        async function fetchData() {
+            const loading = document.getElementById('globalLoadingStatus');
+            loading.classList.remove('hidden');
+
+            try {
+                const exportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+                const response = await fetch(exportUrl);
+                if (!response.ok) throw new Error('Gagal memuat data');
+                const text = await response.text();
+                parseCSV(text);
+            } catch (error) {
+                console.error('Fetch error:', error);
+                alert("Gagal memuat data dari Spreadsheet. Pastikan Spreadsheet Anda telah disetel publik 'Siapa saja yang memiliki link'.");
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        // Penguraian baris dokumen CSV
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n');
+            const result = [];
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const cells = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                
+                const rawDateStr = cells[7]?.replace(/"/g, '').trim() || '-';
+                const parsedDate = parseResilientDate(rawDateStr);
+                
+                result.push({
+                    affiliator: cells[1]?.replace(/"/g, '').trim() || '',
+                    jenisKonten: cells[2]?.replace(/"/g, '').trim() || '',
+                    komisiStd: cells[3]?.replace(/"/g, '').trim() || '-',
+                    komisiIklan: cells[4]?.replace(/"/g, '').trim() || '-',
+                    hargaAcuan: cells[5]?.replace(/"/g, '').trim() || '-',
+                    produk: cells[6]?.replace(/"/g, '').trim() || '-',
+                    tanggal: rawDateStr,
+                    parsedDate: parsedDate
+                });
+            }
+            
+            rawData = result;
+            
+            // Populasikan pilihan filter bulan dinamis & jalankan filter default
+            populateMonthFilter();
+            applyFilters();
+        }
+
+        // Menghasilkan daftar opsi bulan yang unik berdasarkan data riil dari CSV
+        function populateMonthFilter() {
+            const monthFilter = document.getElementById('monthFilter');
+            const monthKeys = new Set();
+            
+            rawData.forEach(item => {
+                if (item.parsedDate) {
+                    const key = item.parsedDate.getFullYear() * 12 + item.parsedDate.getMonth();
+                    monthKeys.add(key);
+                }
+            });
+            
+            // Urutkan kunci bulan terbaru terlebih dahulu
+            const sortedKeys = Array.from(monthKeys).sort((a, b) => b - a);
+            
+            monthFilter.innerHTML = '<option value="all">📅 Semua Bulan</option>';
+            
+            sortedKeys.forEach(key => {
+                const year = Math.floor(key / 12);
+                const monthIndex = key % 12;
+                const label = `${ID_MONTHS[monthIndex]} ${year}`;
+                const option = document.createElement('option');
+                option.value = label;
+                option.textContent = `📅 ${label}`;
+                monthFilter.appendChild(option);
+            });
+        }
+
+        // Menerapkan aturan penyaringan data (Bulan atau Rentang Tanggal)
+        function applyFilters() {
+            const monthVal = document.getElementById('monthFilter').value;
+            const startVal = document.getElementById('startDate').value;
+            const endVal = document.getElementById('endDate').value;
+            
+            let filtered = rawData;
+            let filterDesc = "Menampilkan semua data yang tersedia di Google Spreadsheet.";
+            
+            // 1. Prioritaskan Rentang Tanggal Kustom jika dipilih
+            if (startVal || endVal) {
+                const startDate = startVal ? new Date(startVal) : null;
+                if (startDate) startDate.setHours(0,0,0,0);
+                
+                const endDate = endVal ? new Date(endVal) : null;
+                if (endDate) endDate.setHours(23,59,59,999);
+                
+                filtered = filtered.filter(item => {
+                    if (!item.parsedDate) return false;
+                    if (startDate && item.parsedDate < startDate) return false;
+                    if (endDate && item.parsedDate > endDate) return false;
+                    return true;
+                });
+                
+                const dStart = startVal ? new Date(startVal).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'}) : 'Awal';
+                const dEnd = endVal ? new Date(endVal).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'}) : 'Akhir';
+                filterDesc = `Filter Rentang Tanggal Aktif: ${dStart} s/d ${dEnd}`;
+            } 
+            // 2. Gunakan Pilihan Bulan Tunggal
+            else if (monthVal && monthVal !== 'all') {
+                const [targetMonthLabel, targetYearStr] = monthVal.split(' ');
+                const targetYear = parseInt(targetYearStr, 10);
+                const targetMonthIndex = ID_MONTHS.indexOf(targetMonthLabel);
+                
+                filtered = filtered.filter(item => {
+                    if (!item.parsedDate) return false;
+                    return item.parsedDate.getMonth() === targetMonthIndex && item.parsedDate.getFullYear() === targetYear;
+                });
+                filterDesc = `Filter Bulan Aktif: ${monthVal}`;
+            }
+            
+            filteredData = filtered;
+            document.getElementById('filterInfoText').querySelector('span').textContent = filterDesc;
+            
+            // Perbarui daftar saran autocomplete nama yang terfilter
+            uniqueNames = [...new Set(filteredData.map(item => item.affiliator))].filter(Boolean).sort();
+            updateDatalist();
+            
+            // Segarkan grid kartu Top 10
+            generateLeaderboard(filteredData);
+            
+            // Segarkan hasil rincian pencarian individu
+            handleSearch();
+        }
+
+        // Memetakan, menjumlahkan data, dan menampilkan 10 Affiliator Terbaik ke dalam Grid Kartu
+        function generateLeaderboard(data) {
+            const summary = {};
+
+            data.forEach(item => {
+                const name = item.affiliator;
+                if (!name) return;
+
+                if (!summary[name]) {
+                    summary[name] = {
+                        name: name,
+                        pesanan: 0,
+                        jenisKonten: new Set(),
+                        totalStd: 0,
+                        totalIklan: 0
+                    };
+                }
+
+                summary[name].pesanan += 1;
+                
+                const konten = item.jenisKonten.toUpperCase();
+                if (konten && konten !== '-') {
+                    summary[name].jenisKonten.add(konten);
+                }
+
+                summary[name].totalStd += parseCurrency(item.komisiStd);
+                summary[name].totalIklan += parseCurrency(item.komisiIklan);
+            });
+
+            // Urutkan berdasarkan total pesanan
+            const sortedData = Object.values(summary)
+                .sort((a, b) => b.pesanan - a.pesanan)
+                .slice(0, 10);
+
+            const gridContainer = document.getElementById('leaderboardCardsGrid');
+            gridContainer.innerHTML = '';
+
+            if (sortedData.length === 0) {
+                gridContainer.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-500 text-sm">
+                        Tidak ada data transaksi yang cocok untuk filter saat ini.
+                    </div>
+                `;
+                return;
+            }
+
+            sortedData.forEach((aff, index) => {
+                const rank = index + 1;
+                
+                // Atribut spesial untuk Top 3
+                let rankBadgeClass = "bg-slate-800 text-slate-300";
+                let rankGlow = "border-slate-800/80";
+                let badgeText = `${rank}`;
+                
+                if (rank === 1) {
+                    rankBadgeClass = "bg-amber-500 text-slate-950 font-black shadow-[0_0_12px_rgba(245,158,11,0.5)]";
+                    rankGlow = "border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.08)] bg-gradient-to-b from-[#1c1a12] to-[#111827]";
+                    badgeText = "🥇 1";
+                } else if (rank === 2) {
+                    rankBadgeClass = "bg-slate-300 text-slate-950 font-black shadow-[0_0_12px_rgba(203,213,225,0.4)]";
+                    rankGlow = "border-slate-400/30 bg-gradient-to-b from-[#161a22] to-[#111827]";
+                    badgeText = "🥈 2";
+                } else if (rank === 3) {
+                    rankBadgeClass = "bg-amber-700 text-white font-black shadow-[0_0_12px_rgba(180,83,9,0.4)]";
+                    rankGlow = "border-amber-700/30 bg-gradient-to-b from-[#1c1511] to-[#111827]";
+                    badgeText = "🥉 3";
+                }
+
+                // Desain lencana platform konten
+                const kontenArray = Array.from(aff.jenisKonten);
+                const kontenHtml = kontenArray.length > 0 
+                    ? kontenArray.map(k => `<span class="text-[9px] bg-slate-800/80 border border-slate-700/60 px-2 py-0.5 rounded text-slate-300 font-semibold uppercase tracking-wider">${k}</span>`).join('')
+                    : '<span class="text-[9px] text-slate-600">-</span>';
+
+                const initialLetter = aff.name.charAt(0).toUpperCase();
+                const avatarGrad = getAvatarGradient(aff.name);
+
+                // Template Kartu Responsif Rangkuman
+                const card = document.createElement('div');
+                card.className = `relative p-5 rounded-2xl border ${rankGlow} flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl hover:border-indigo-500/30 transition-all duration-300 group cursor-pointer`;
+                card.onclick = () => {
+                    document.getElementById('affiliatorSearch').value = aff.name;
+                    handleSearch();
+                    document.getElementById('affiliatorSearch').scrollIntoView({ behavior: 'smooth' });
+                };
+                
+                card.innerHTML = `
+                    <div>
+                        <!-- Atas: Rank Badge & Profil -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center justify-center text-[10px] font-extrabold px-2.5 py-1 rounded-full ${rankBadgeClass}">
+                                ${badgeText}
+                            </span>
+                            <div class="flex gap-1 flex-wrap justify-end">
+                                ${kontenHtml}
+                            </div>
+                        </div>
+
+                        <!-- Profil Utama -->
+                        <div class="flex items-center gap-3.5 mb-5">
+                            <div class="w-11 h-11 rounded-full bg-gradient-to-br ${avatarGrad} flex items-center justify-center font-black text-white text-base shadow-lg shrink-0">
+                                ${initialLetter}
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-extrabold text-slate-100 group-hover:text-indigo-400 transition truncate text-sm md:text-base" title="${aff.name}">
+                                    ${aff.name}
+                                </h4>
+                                <span class="text-[11px] text-slate-400 font-medium">Top Affiliator</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistik Grid -->
+                    <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400 flex items-center gap-1">
+                                📦 Jml Pesanan
+                            </span>
+                            <span class="inline-flex items-center justify-center bg-indigo-500/10 text-indigo-400 font-bold px-2 py-0.5 rounded-full text-[11px] border border-indigo-500/20">
+                                ${aff.pesanan} Pesanan
+                            </span>
+                        </div>
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            });
+
+            if (sortedData.length > 0) {
+                document.getElementById('leaderboardSection').classList.remove('hidden');
+            }
+        }
+
+        // Memperbarui datalist untuk saran pengetikan pencarian
+        function updateDatalist() {
+            const list = document.getElementById('affiliatorList');
+            list.innerHTML = '';
+            uniqueNames.forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                list.appendChild(option);
+            });
+        }
+
+        // Penanganan pencarian affiliator tunggal
+        function handleSearch() {
+            const inputVal = document.getElementById('affiliatorSearch').value.trim();
+            const initialState = document.getElementById('initialState');
+            const resultsContainer = document.getElementById('individualResultsContainer');
+            const rowCount = document.getElementById('rowCount');
+            const clearBtn = document.getElementById('clearSearchBtn');
+
+            if (inputVal.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const isNameValid = uniqueNames.some(name => name.toLowerCase() === inputVal.toLowerCase());
+
+            if (isNameValid) {
+                const filtered = filteredData.filter(item => item.affiliator.toLowerCase() === inputVal.toLowerCase());
+                
+                // MENGURUTKAN data pesanan terbaru terlebih dahulu (Descending berdasarkan Objek Date)
+                filtered.sort((a, b) => {
+                    if (!a.parsedDate) return 1;
+                    if (!b.parsedDate) return -1;
+                    return b.parsedDate - a.parsedDate;
+                });
+
+                renderTableAndCards(filtered, inputVal);
+                initialState.classList.add('hidden');
+                resultsContainer.classList.remove('hidden');
+                rowCount.innerHTML = `Ditemukan <span class="font-bold text-indigo-400 text-sm md:text-base">${filtered.length}</span> transaksi terfilter untuk <b class="text-slate-100">${inputVal}</b>`;
+            } else {
+                resultsContainer.classList.add('hidden');
+                initialState.classList.remove('hidden');
+                rowCount.innerHTML = inputVal.length > 0 
+                    ? '<span class="text-amber-400 font-semibold">Pilih nama valid dari saran...</span>' 
+                    : 'Silakan pilih nama untuk memunculkan riwayat';
+            }
+        }
+
+        // Render data individu menjadi tabel (Desktop) dan kartu detail (Mobile / HP Friendly)
+        function renderTableAndCards(data, name) {
+            const tableBody = document.getElementById('dataTableBody');
+            const cardsBody = document.getElementById('dataTableCardsBody');
+            
+            tableBody.innerHTML = '';
+            cardsBody.innerHTML = '';
+
+            // Hitung ringkasan statistik khusus pencarian saat ini
+            let totalStd = 0;
+            let totalIklan = 0;
+            const contentTypes = new Set();
+
+            data.forEach(item => {
+                totalStd += parseCurrency(item.komisiStd);
+                totalIklan += parseCurrency(item.komisiIklan);
+                if (item.jenisKonten && item.jenisKonten !== '-') {
+                    contentTypes.add(item.jenisKonten.toUpperCase());
+                }
+            });
+
+            // Set ringkasan nilai statistik
+            document.getElementById('statOrders').textContent = `${data.length}x`;
+            document.getElementById('statStdComm').textContent = formatCurrency(totalStd);
+            document.getElementById('statAdComm').textContent = formatCurrency(totalIklan);
+            
+            const listTypes = Array.from(contentTypes).join(', ');
+            document.getElementById('statContent').textContent = listTypes || '-';
+            document.getElementById('statContent').title = listTypes || '-';
+
+            // Masukkan data baris demi baris
+            data.forEach(item => {
+                const badgeStyle = "inline-block px-2.5 py-0.5 bg-slate-800 text-slate-300 border border-slate-700/80 rounded text-[10px] font-bold uppercase tracking-wider";
+
+                // 1. Desktop Table Row
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition-colors border-b border-slate-800/60';
+                tr.innerHTML = `
+                    <td class="p-5 text-sm text-slate-400 font-medium">${item.tanggal}</td>
+                    <td class="p-5 text-sm font-semibold text-slate-200 truncate max-w-xs" title="${item.produk}">${item.produk}</td>
+                    <td class="p-5 text-center">
+                        <span class="${badgeStyle}">
+                            ${item.jenisKonten}
+                        </span>
+                    </td>
+                    <td class="p-5 text-sm text-emerald-400 font-semibold text-right">${item.komisiStd}</td>
+                    <td class="p-5 text-sm text-amber-500 font-semibold text-right">${item.komisiIklan}</td>
+                    <td class="p-5 text-sm text-slate-500 font-mono text-right">${item.hargaAcuan}</td>
+                `;
+                tableBody.appendChild(tr);
+
+                // 2. Mobile Responsive Card List
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-md";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <span class="text-xs text-slate-400 font-semibold">${item.tanggal}</span>
+                        <span class="${badgeStyle}">${item.jenisKonten}</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-100 line-clamp-2" title="${item.produk}">
+                        ${item.produk}
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px]">
+                        <div>
+                            <span class="text-slate-500 block mb-0.5">Komisi Std</span>
+                            <span class="font-bold text-emerald-400">${item.komisiStd}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block mb-0.5">Komisi Iklan</span>
+                            <span class="font-bold text-amber-500">${item.komisiIklan}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-500 block mb-0.5">Harga Acuan</span>
+                            <span class="font-mono font-semibold text-slate-400">${item.hargaAcuan}</span>
+                        </div>
+                    </div>
+                `;
+                cardsBody.appendChild(card);
+            });
+        }
+
+        // Manajemen Event Listeners
+        document.getElementById('affiliatorSearch').addEventListener('input', handleSearch);
+        
+        document.getElementById('clearSearchBtn').addEventListener('click', () => {
+            document.getElementById('affiliatorSearch').value = '';
+            handleSearch();
+        });
+
+        // Trigger filter bulan
+        document.getElementById('monthFilter').addEventListener('change', () => {
+            // Bersihkan tanggal kustom jika filter bulan diubah
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            applyFilters();
+        });
+
+        // Trigger filter tanggal kustom
+        document.getElementById('startDate').addEventListener('change', () => {
+            document.getElementById('monthFilter').value = 'all';
+            applyFilters();
+        });
+        
+        document.getElementById('endDate').addEventListener('change', () => {
+            document.getElementById('monthFilter').value = 'all';
+            applyFilters();
+        });
+
+        // Reset semua filter
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            document.getElementById('monthFilter').value = 'all';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            applyFilters();
+        });
+
+        // Pemuatan data pertama kali
+        window.onload = fetchData;
+    </script>
+</body>
+</html>
